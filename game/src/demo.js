@@ -34,6 +34,7 @@ export function applyDemoSetup(state, demoName) {
     state.endNumber = 5; state.hammerTeam = 0; state.turnTeam = 0;
     state.thrown = [5, 5]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = 1;
     crowdedHouse(state);
+    place(state, 1, 1.45, SHEET.teeY - 3.30, 1);        // blue corner guard: 5 thrown each
     const active = place(state, 0, 0.55, SHEET.teeY - 1.85, 1);
     active.moving = true; active.vy = 1.1; state.activeStone = active;
     brushArc(state, active);
@@ -42,17 +43,19 @@ export function applyDemoSetup(state, demoName) {
     state.message = 'SWEEPING BENDS THE AURORA — stone curling into the house!';
     state.aimPower = 0.62;
   } else if (demoName === 'aim') {
-    state.endNumber = 3; state.hammerTeam = 1; state.turnTeam = 0;
-    state.thrown = [2, 3]; state.phase = 'aim';
+    state.endNumber = 3; state.hammerTeam = 0; state.turnTeam = 0;
+    state.scores = [[2, 0], [0, 1]]; state.totals = [2, 1];
+    state.thrown = [1, 2]; state.phase = 'aim';
     place(state, 1, -0.55, SHEET.teeY + 0.45, -1);
     place(state, 0, -0.75, SHEET.teeY - 0.55, 1);
     place(state, 1, 0.0, SHEET.teeY - 2.7, 1);
-    state.cameraY = 22.6; state.aimAngle = 0.042; state.aimPower = 0.44; state.aimCurl = -1;
+    state.cameraY = 22.6; state.aimAngle = 0.075; state.aimPower = 0.45; state.aimCurl = -1;
     state.shotCall = 'DRAW TO THE BUTTON';
     state.message = 'Aim, set the weight, choose your curl turn — SPACE to deliver!';
   } else if (demoName === 'sweep') {
     state.endNumber = 6; state.hammerTeam = 1; state.turnTeam = 0;
-    state.thrown = [6, 6]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = -1;
+    state.scores = [[2, 0], [0, 1], [1, 0], [0, 2], [3, 0]]; state.totals = [6, 3];
+    state.thrown = [5, 4]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = -1;
     crowdedHouse(state);
     const active = place(state, 0, -1.05, SHEET.teeY - 2.65, -1); state.aimCurl = -1;
     active.moving = true; active.vy = 0.9; state.activeStone = active;

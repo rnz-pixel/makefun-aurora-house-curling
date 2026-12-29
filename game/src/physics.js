@@ -26,7 +26,7 @@ export function launchStone(state, team, angle, power, curl) {
 export function curlAcceleration(stone, speed, mood) {
   // FCV1-inspired: a_curl = clamp(k * rotation / max(speed, floor)).
   const raw = mood.curlGain * stone.spin / Math.max(speed, 0.32);
-  return Math.max(-0.34, Math.min(0.34, raw));
+  return Math.max(-0.45, Math.min(0.45, raw));
 }
 export function stepStonePhysics(state, stone, dt, sweep) {
   if (!stone.moving) return;

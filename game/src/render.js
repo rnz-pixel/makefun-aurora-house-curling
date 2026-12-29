@@ -106,17 +106,17 @@ export function drawBrushTrail(ctx, state, stone) {
     const b = worldToScreen(state, pts[i].x, pts[i].y);
     const fade = i / pts.length;
     ctx.strokeStyle = `rgba(64,255,170,${0.15 + fade * 0.65})`;
-    ctx.lineWidth = 6 + fade * 20; ctx.lineCap = 'round';
+    ctx.lineWidth = 3 + fade * 9; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
   // Brush head: two brooms flanking the stone while sweeping.
   if (state.sweeping && stone === state.activeStone) {
     const p = worldToScreen(state, stone.x, stone.y);
     for (const side of [-1, 1]) {
-      const bx = p.x + side * 34, by = p.y + 40 + Math.sin(state.time * 26 + side) * 7;
+      const bx = p.x + side * 31, by = p.y + 38 + Math.sin(state.time * 26 + side) * 7;
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - side * 16, by + 52); ctx.stroke();
-      ctx.fillStyle = '#ff9f1c'; roundRect(ctx, bx - 22, by - 10, 44, 18, 7); ctx.fill();
+      ctx.fillStyle = '#ff9f1c'; roundRect(ctx, bx - 17, by - 8, 34, 14, 6); ctx.fill();
     }
     ctx.fillStyle = 'rgba(6,40,30,0.85)'; roundRect(ctx, VIEW.sheetX + 14, p.y - 96, 196, 42, 12); ctx.fill();
     text(ctx, 'SWEEP! BEND IT!', VIEW.sheetX + 112, p.y - 74, 23, '#7dffc8', 'center');
@@ -145,7 +145,14 @@ export function drawStone(ctx, state, stone) {
 }
 export function drawAimPreview(ctx, state, pathPoints) {
   if (!pathPoints || pathPoints.length < 2) return;
-  ctx.strokeStyle = 'rgba(230,59,78,0.85)'; ctx.lineWidth = 4; ctx.setLineDash([10, 9]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 9; ctx.setLineDash([10, 9]);
+  ctx.beginPath();
+  pathPoints.forEach((pt, i) => {
+    const p = worldToScreen(state, pt.x, pt.y);
+    i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(230,59,78,0.95)'; ctx.lineWidth = 5; ctx.setLineDash([10, 9]);
   ctx.beginPath();
   pathPoints.forEach((pt, i) => {
     const p = worldToScreen(state, pt.x, pt.y);
@@ -155,7 +162,10 @@ export function drawAimPreview(ctx, state, pathPoints) {
   const end = worldToScreen(state, pathPoints[pathPoints.length - 1].x, pathPoints[pathPoints.length - 1].y);
   ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(end.x, end.y, 17, 0, 7); ctx.stroke();
-  text(ctx, 'RESTS HERE?', end.x, end.y - 30, 16, '#8f1626', 'center');
+  const lx = Math.max(VIEW.sheetX + 86, Math.min(VIEW.sheetX + VIEW.sheetW - 86, end.x + 92));
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'; roundRect(ctx, lx - 82, end.y - 52, 164, 34, 10); ctx.fill();
+  ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 2; ctx.stroke();
+  text(ctx, 'CURLS TO REST HERE', lx, end.y - 35, 15, '#8f1626', 'center');
 }
 export function drawParticles(ctx, state) {
   for (const pt of state.particles) {
@@ -223,8 +233,11 @@ export function drawScoreboard(ctx, state) {
   text(ctx, `in house:  RED ${state.stones.filter(s => s.team === 0 && distanceToButton(s) <= SHEET.houseRadius + SHEET.stoneRadius).length}` +
     ` · BLUE ${state.stones.filter(s => s.team === 1 && distanceToButton(s) <= SHEET.houseRadius + SHEET.stoneRadius).length}`,
     1076, 332, 21, '#bfe9ff', 'center');
-  text(ctx, state.turnTeam === 0 ? '▶ YOUR STONE (RED)' : '▶ AI STONE (BLUE)', 1076, 378, 26,
-    TEAMS[state.turnTeam].glow, 'center');
+  const turnLabel = state.phase === 'endSummary' ? '✓ END COMPLETE' :
+    state.phase === 'gameOver' ? '🏆 MATCH COMPLETE' :
+    state.turnTeam === 0 ? '▶ YOUR STONE (RED)' : '▶ AI STONE (BLUE)';
+  text(ctx, turnLabel, 1076, 378, 26,
+    state.phase === 'aim' || state.phase === 'sliding' ? TEAMS[state.turnTeam].glow : '#7dffc8', 'center');
   // Message banner, wrapped by hand into big lines.
   const words = state.message.split(' '); const lines = []; let cur = '';
   for (const w of words) { if ((cur + ' ' + w).length > 22) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }
@@ -235,9 +248,14 @@ export function drawScoreboard(ctx, state) {
   text(ctx, 'steal without hammer = +1 bonus', 1076, 650, 19, '#ffd166', 'center');
 }
 export function drawBanner(ctx, title, subtitle, color = '#7dffc8') {
-  ctx.fillStyle = 'rgba(4,12,28,0.78)'; roundRect(ctx, 438, 492, 404, 142, 20); ctx.fill();
+  ctx.fillStyle = 'rgba(4,12,28,0.82)'; roundRect(ctx, 412, 492, 456, 142, 20); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
-  text(ctx, title, 640, 542, title.length > 21 ? 31 : 40, color, 'center');
+  let titleSize = 40;
+  ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
+  while (ctx.measureText(title).width > 424 && titleSize > 22) {
+    titleSize -= 2; ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
+  }
+  text(ctx, title, 640, 542, titleSize, color, 'center');
   text(ctx, subtitle, 640, 592, 24, '#ffffff', 'center', '700');
 }
 export function renderFrame(ctx, state, aimPath) {
@@ -254,8 +272,8 @@ export function renderFrame(ctx, state, aimPath) {
     }
     drawBrushTrail(ctx, state, s);
   }
-  if (state.phase === 'aim' && state.turnTeam === 0) drawAimPreview(ctx, state, aimPath);
   for (const s of state.stones) drawStone(ctx, state, s);
+  if (state.phase === 'aim' && state.turnTeam === 0) drawAimPreview(ctx, state, aimPath);
   drawParticles(ctx, state);
   ctx.restore();
   drawLeftHud(ctx, state);
