@@ -63,7 +63,7 @@ export function applyDemoSetup(state, demoName) {
     state.cameraY = SHEET.teeY - 1.4;
     state.shotCall = 'HOLD SPACE + A/D TO BEND IT';
     state.message = 'Brush trail lit! Sweeping visibly bends the stone around the guard.';
-    state.aimPower = 0.38;
+    state.aimPower = 0.52;
   } else if (demoName === 'score') {
     state.endNumber = 5; state.hammerTeam = 1; state.turnTeam = 1;
     state.thrown = [8, 8]; state.phase = 'endSummary';

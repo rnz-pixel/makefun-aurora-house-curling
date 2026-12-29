@@ -190,9 +190,9 @@ export function drawAimPreview(ctx, state, pathPoints) {
   ctx.stroke(); ctx.setLineDash([]);
   const end = worldToScreen(state, pathPoints[pathPoints.length - 1].x, pathPoints[pathPoints.length - 1].y);
   const gr = SHEET.stoneRadius * VIEW.scale;
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillStyle = 'rgba(230,59,78,0.55)';
   ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.setLineDash([7, 5]);
   ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(end.x - gr * 0.4, end.y); ctx.lineTo(end.x + gr * 0.4, end.y); ctx.stroke();
@@ -231,6 +231,7 @@ export function drawLeftHud(ctx, state) {
       ctx.beginPath(); ctx.arc(128 + i * 30, y, 12, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
     }
+    text(ctx, String(stonesRemaining(state, t)), 372, y, 20, TEAMS[t].glow, 'right');
   }
   // Aim / weight / curl meters.
   text(ctx, 'WEIGHT', 38, 478, 20, '#ffffff');
@@ -283,15 +284,15 @@ export function drawScoreboard(ctx, state) {
   text(ctx, 'steal without hammer = +1 bonus', 1076, 650, 19, '#ffd166', 'center');
 }
 export function drawBanner(ctx, title, subtitle, color = '#7dffc8') {
-  ctx.fillStyle = 'rgba(4,12,28,0.82)'; roundRect(ctx, 424, 528, 432, 122, 20); ctx.fill();
+  ctx.fillStyle = 'rgba(4,12,28,0.82)'; roundRect(ctx, 434, 556, 412, 112, 20); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
   let titleSize = 40;
   ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
   while (ctx.measureText(title).width > 424 && titleSize > 22) {
     titleSize -= 2; ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
   }
-  text(ctx, title, 640, 572, titleSize, color, 'center');
-  text(ctx, subtitle, 640, 618, 24, '#ffffff', 'center', '700');
+  text(ctx, title, 640, 596, titleSize, color, 'center');
+  text(ctx, subtitle, 640, 638, 23, '#ffffff', 'center', '700');
 }
 export function renderFrame(ctx, state, aimPath) {
   drawAuroraSky(ctx, state);
