@@ -32,7 +32,14 @@ export function drawAuroraSky(ctx, state) {
     ctx.fillStyle = `rgba(255,255,255,${0.25 + ((i * 37) % 60) / 100})`;
     ctx.fillRect(sx, sy, 2, 2);
   }
-  const ribbons = [['rgba(64,255,170,0.38)', 52, 0], ['rgba(80,200,255,0.30)', 112, 2.1], ['rgba(190,120,255,0.26)', 172, 4.2]];
+  for (let i = 0; i < 46; i++) {
+    const rx = (i * 61) % VIEW.w, rh = 90 + ((i * 37) % 130);
+    const rg = ctx.createLinearGradient(0, 0, 0, rh);
+    rg.addColorStop(0, i % 3 ? 'rgba(64,255,170,0.20)' : 'rgba(190,120,255,0.18)');
+    rg.addColorStop(1, 'rgba(64,255,170,0)');
+    ctx.fillStyle = rg; ctx.fillRect(rx, 0, 14, rh);
+  }
+  const ribbons = [['rgba(64,255,170,0.55)', 44, 0], ['rgba(80,200,255,0.42)', 104, 2.1], ['rgba(190,120,255,0.38)', 164, 4.2]];
   for (const [color, baseY, phase] of ribbons) {
     ctx.beginPath();
     for (let x = 0; x <= VIEW.w; x += 16) {
@@ -50,7 +57,7 @@ export function drawIceSheet(ctx, state) {
   g.addColorStop(0, '#eaf8ff'); g.addColorStop(0.5, mood.tint); g.addColorStop(1, '#cfeeff');
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   // Aurora reflected in the ice: soft green/violet bands across the sheet.
-  for (const [color, off] of [['rgba(64,255,170,0.16)', 0], ['rgba(190,120,255,0.12)', 130], ['rgba(80,200,255,0.13)', 270]]) {
+  for (const [color, off] of [['rgba(64,255,170,0.26)', 0], ['rgba(190,120,255,0.20)', 130], ['rgba(80,200,255,0.22)', 270]]) {
     ctx.beginPath();
     for (let px = x; px <= x + w; px += 16) {
       const py = y + 90 + off + Math.sin(px / 120 + off) * 26;
@@ -114,12 +121,17 @@ export function drawBrushTrail(ctx, state, stone) {
     const a = worldToScreen(state, pts[i - 1].x, pts[i - 1].y);
     const b = worldToScreen(state, pts[i].x, pts[i].y);
     const fade = i / pts.length;
-    ctx.strokeStyle = `rgba(170,110,255,${0.10 + fade * 0.30})`;
-    ctx.lineWidth = 8 + fade * 20; ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(170,110,255,${0.18 + fade * 0.42})`;
+    ctx.lineWidth = 14 + fade * 30; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.strokeStyle = `rgba(64,255,170,${0.25 + fade * 0.70})`;
-    ctx.lineWidth = 4 + fade * 12; ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(32,230,150,${0.35 + fade * 0.65})`;
+    ctx.lineWidth = 7 + fade * 18; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  if (stone === state.activeStone) {
+    const gp = worldToScreen(state, stone.x, stone.y);
+    ctx.strokeStyle = 'rgba(125,255,200,0.95)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(gp.x, gp.y, SHEET.stoneRadius * VIEW.scale + 9, 0, 7); ctx.stroke();
   }
   // Brush head: two brooms flanking the stone while sweeping.
   if (state.sweeping && stone === state.activeStone) {
@@ -144,15 +156,15 @@ export function drawStone(ctx, state, stone) {
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#c9d6e2'); g.addColorStop(1, '#7e93a8');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
   ctx.strokeStyle = '#54687c'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = team.stone; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.62, 0, 7); ctx.fill();
+  ctx.fillStyle = team.stone; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.80, 0, 7); ctx.fill();
   ctx.strokeStyle = team.dark; ctx.lineWidth = 3; ctx.stroke();
   // Handle, rotated by spin so curl direction reads at a glance.
   const a = -Math.PI / 2 + stone.spin * 0.7;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+  ctx.strokeStyle = team.dark; ctx.lineWidth = 11;
   ctx.beginPath(); ctx.moveTo(p.x - Math.cos(a) * r * 0.42, p.y - Math.sin(a) * r * 0.42);
   ctx.lineTo(p.x + Math.cos(a) * r * 0.42, p.y + Math.sin(a) * r * 0.42); ctx.stroke();
-  ctx.strokeStyle = team.dark; ctx.lineWidth = 6;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(p.x - Math.cos(a) * r * 0.42, p.y - Math.sin(a) * r * 0.42);
   ctx.lineTo(p.x + Math.cos(a) * r * 0.42, p.y + Math.sin(a) * r * 0.42); ctx.stroke();
   if (distanceToButton(stone) <= SHEET.houseRadius + SHEET.stoneRadius) {
@@ -178,7 +190,7 @@ export function drawAimPreview(ctx, state, pathPoints) {
   ctx.stroke(); ctx.setLineDash([]);
   const end = worldToScreen(state, pathPoints[pathPoints.length - 1].x, pathPoints[pathPoints.length - 1].y);
   const gr = SHEET.stoneRadius * VIEW.scale;
-  ctx.fillStyle = 'rgba(230,59,78,0.38)';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.fill();
   ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
   ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.stroke(); ctx.setLineDash([]);
@@ -271,15 +283,15 @@ export function drawScoreboard(ctx, state) {
   text(ctx, 'steal without hammer = +1 bonus', 1076, 650, 19, '#ffd166', 'center');
 }
 export function drawBanner(ctx, title, subtitle, color = '#7dffc8') {
-  ctx.fillStyle = 'rgba(4,12,28,0.82)'; roundRect(ctx, 412, 492, 456, 142, 20); ctx.fill();
+  ctx.fillStyle = 'rgba(4,12,28,0.82)'; roundRect(ctx, 424, 528, 432, 122, 20); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
   let titleSize = 40;
   ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
   while (ctx.measureText(title).width > 424 && titleSize > 22) {
     titleSize -= 2; ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
   }
-  text(ctx, title, 640, 542, titleSize, color, 'center');
-  text(ctx, subtitle, 640, 592, 24, '#ffffff', 'center', '700');
+  text(ctx, title, 640, 572, titleSize, color, 'center');
+  text(ctx, subtitle, 640, 618, 24, '#ffffff', 'center', '700');
 }
 export function renderFrame(ctx, state, aimPath) {
   drawAuroraSky(ctx, state);

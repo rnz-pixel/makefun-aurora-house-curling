@@ -10,9 +10,9 @@ export const SHEET = {
   stoneRadius: 0.29,       // slightly generous so stones read from above
 };
 export const ICE_MOODS = [
+  { id: 'glass',   name: 'GLASS ICE',   friction: 0.260, curlGain: 0.080, tint: '#e8fbff', note: 'slick glass, runs forever' },
   { id: 'fast',    name: 'FAST ICE',    friction: 0.300, curlGain: 0.110, tint: '#bfe9ff', note: 'low friction, late sharp curl' },
   { id: 'pebbled', name: 'PEBBLED ICE', friction: 0.340, curlGain: 0.140, tint: '#d9f4ff', note: 'grippy pebble, honest curl' },
-  { id: 'glass',   name: 'GLASS ICE',   friction: 0.260, curlGain: 0.080, tint: '#e8fbff', note: 'slick glass, runs forever' },
 ];
 export const TEAMS = [
   { id: 'red',  name: 'RED',  label: 'YOU · RED',  stone: '#e63b4e', dark: '#8f1626', glow: '#ff8a96' },

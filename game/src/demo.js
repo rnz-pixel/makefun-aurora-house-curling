@@ -10,10 +10,10 @@ function brushArc(state, stone) {
   for (let i = 0; i <= 46; i++) {
     const t = i / 46;
     stone.brushTrail.push({
-      x: stone.x - 0.9 + t * 0.9 + Math.sin(t * 5.2) * 0.34 * (1 - t),
+      x: stone.x - 1.15 + t * 1.15 + Math.sin(t * 4.6) * 0.55 * (1 - t),
       y: stone.y - 4.6 + t * 4.35, side: 1, age: 0,
     });
-    stone.trail.push({ x: stone.x - 0.9 + t * 0.9, y: stone.y - 4.6 + t * 4.6 });
+    stone.trail.push({ x: stone.x - 1.15 + t * 1.15 + Math.sin(t * 4.6) * 0.55 * (1 - t), y: stone.y - 4.6 + t * 4.6 });
   }
 }
 function crowdedHouse(state) {
@@ -41,7 +41,7 @@ export function applyDemoSetup(state, demoName) {
     state.cameraY = SHEET.teeY - 1.1;
     state.shotCall = 'DRAW AROUND THE GUARD!';
     state.message = 'SWEEPING BENDS THE AURORA — stone curling into the house!';
-    state.aimPower = 0.62;
+    state.aimPower = 0.68;
   } else if (demoName === 'aim') {
     state.endNumber = 3; state.hammerTeam = 0; state.turnTeam = 0;
     state.scores = [[2, 0], [0, 1]]; state.totals = [2, 1];
@@ -49,7 +49,7 @@ export function applyDemoSetup(state, demoName) {
     place(state, 1, -0.55, SHEET.teeY + 0.45, -1);
     place(state, 0, -0.75, SHEET.teeY - 0.55, 1);
     place(state, 1, 0.0, SHEET.teeY - 2.7, 1);
-    state.cameraY = 22.6; state.aimAngle = 0.075; state.aimPower = 0.45; state.aimCurl = -1;
+    state.cameraY = 22.6; state.aimAngle = 0.09; state.aimPower = 0.63; state.aimCurl = -1;
     state.shotCall = 'DRAW TO THE BUTTON';
     state.message = 'Aim, set the weight, choose your curl turn — SPACE to deliver!';
   } else if (demoName === 'sweep') {
@@ -57,13 +57,13 @@ export function applyDemoSetup(state, demoName) {
     state.scores = [[2, 0], [0, 1], [1, 0], [0, 2], [3, 0]]; state.totals = [6, 3];
     state.thrown = [5, 4]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = -1;
     crowdedHouse(state);
-    const active = place(state, 0, -0.48, SHEET.teeY - 2.30, -1); state.aimCurl = -1;
+    const active = place(state, 0, -1.02, SHEET.teeY - 2.05, -1); state.aimCurl = -1;
     active.moving = true; active.vy = 0.9; state.activeStone = active;
     brushArc(state, active);
     state.cameraY = SHEET.teeY - 1.4;
     state.shotCall = 'HOLD SPACE + A/D TO BEND IT';
     state.message = 'Brush trail lit! Sweeping visibly bends the stone around the guard.';
-    state.aimPower = 0.46;
+    state.aimPower = 0.38;
   } else if (demoName === 'score') {
     state.endNumber = 5; state.hammerTeam = 1; state.turnTeam = 1;
     state.thrown = [8, 8]; state.phase = 'endSummary';
