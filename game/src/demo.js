@@ -11,7 +11,7 @@ function brushArc(state, stone) {
     const t = i / 46;
     stone.brushTrail.push({
       x: stone.x - 0.9 + t * 0.9 + Math.sin(t * 5.2) * 0.34 * (1 - t),
-      y: stone.y - 4.6 + t * 4.0, side: 1, age: 0,
+      y: stone.y - 4.6 + t * 4.35, side: 1, age: 0,
     });
     stone.trail.push({ x: stone.x - 0.9 + t * 0.9, y: stone.y - 4.6 + t * 4.6 });
   }
@@ -35,7 +35,7 @@ export function applyDemoSetup(state, demoName) {
     state.thrown = [5, 5]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = 1;
     crowdedHouse(state);
     place(state, 1, 1.45, SHEET.teeY - 3.30, 1);        // blue corner guard: 5 thrown each
-    const active = place(state, 0, 0.55, SHEET.teeY - 1.85, 1);
+    const active = place(state, 0, 0.72, SHEET.teeY - 1.50, 1);
     active.moving = true; active.vy = 1.1; state.activeStone = active;
     brushArc(state, active);
     state.cameraY = SHEET.teeY - 1.1;
@@ -57,7 +57,7 @@ export function applyDemoSetup(state, demoName) {
     state.scores = [[2, 0], [0, 1], [1, 0], [0, 2], [3, 0]]; state.totals = [6, 3];
     state.thrown = [5, 4]; state.phase = 'sliding'; state.sweeping = true; state.sweepSide = -1;
     crowdedHouse(state);
-    const active = place(state, 0, -1.05, SHEET.teeY - 2.65, -1); state.aimCurl = -1;
+    const active = place(state, 0, -0.48, SHEET.teeY - 2.30, -1); state.aimCurl = -1;
     active.moving = true; active.vy = 0.9; state.activeStone = active;
     brushArc(state, active);
     state.cameraY = SHEET.teeY - 1.4;

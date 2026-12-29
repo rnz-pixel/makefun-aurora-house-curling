@@ -32,14 +32,14 @@ export function drawAuroraSky(ctx, state) {
     ctx.fillStyle = `rgba(255,255,255,${0.25 + ((i * 37) % 60) / 100})`;
     ctx.fillRect(sx, sy, 2, 2);
   }
-  const ribbons = [['rgba(64,255,170,0.20)', 60, 0], ['rgba(80,200,255,0.16)', 120, 2.1], ['rgba(190,120,255,0.13)', 180, 4.2]];
+  const ribbons = [['rgba(64,255,170,0.38)', 52, 0], ['rgba(80,200,255,0.30)', 112, 2.1], ['rgba(190,120,255,0.26)', 172, 4.2]];
   for (const [color, baseY, phase] of ribbons) {
     ctx.beginPath();
     for (let x = 0; x <= VIEW.w; x += 16) {
       const y = baseY + Math.sin(x / 190 + phase + state.time * 0.35) * 34 + Math.sin(x / 61 + phase) * 9;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = color; ctx.lineWidth = 34; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 48; ctx.lineCap = 'round'; ctx.stroke();
   }
 }
 export function drawIceSheet(ctx, state) {
@@ -49,6 +49,15 @@ export function drawIceSheet(ctx, state) {
   const g = ctx.createLinearGradient(x, y, x + w, y + h);
   g.addColorStop(0, '#eaf8ff'); g.addColorStop(0.5, mood.tint); g.addColorStop(1, '#cfeeff');
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  // Aurora reflected in the ice: soft green/violet bands across the sheet.
+  for (const [color, off] of [['rgba(64,255,170,0.16)', 0], ['rgba(190,120,255,0.12)', 130], ['rgba(80,200,255,0.13)', 270]]) {
+    ctx.beginPath();
+    for (let px = x; px <= x + w; px += 16) {
+      const py = y + 90 + off + Math.sin(px / 120 + off) * 26;
+      px === x ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 54; ctx.lineCap = 'round'; ctx.stroke();
+  }
   // Pebbled ice speckle + skate scratches (deterministic pattern).
   for (let i = 0; i < 420; i++) {
     const px = x + ((i * 211) % w), py = y + ((i * 167) % h);
@@ -105,21 +114,25 @@ export function drawBrushTrail(ctx, state, stone) {
     const a = worldToScreen(state, pts[i - 1].x, pts[i - 1].y);
     const b = worldToScreen(state, pts[i].x, pts[i].y);
     const fade = i / pts.length;
-    ctx.strokeStyle = `rgba(64,255,170,${0.15 + fade * 0.65})`;
-    ctx.lineWidth = 3 + fade * 9; ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(170,110,255,${0.10 + fade * 0.30})`;
+    ctx.lineWidth = 8 + fade * 20; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = `rgba(64,255,170,${0.25 + fade * 0.70})`;
+    ctx.lineWidth = 4 + fade * 12; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
   // Brush head: two brooms flanking the stone while sweeping.
   if (state.sweeping && stone === state.activeStone) {
     const p = worldToScreen(state, stone.x, stone.y);
     for (const side of [-1, 1]) {
-      const bx = p.x + side * 31, by = p.y + 38 + Math.sin(state.time * 26 + side) * 7;
+      const bx = p.x + side * 29, by = p.y + 30 + Math.sin(state.time * 26 + side) * 7;
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - side * 16, by + 52); ctx.stroke();
       ctx.fillStyle = '#ff9f1c'; roundRect(ctx, bx - 17, by - 8, 34, 14, 6); ctx.fill();
     }
-    ctx.fillStyle = 'rgba(6,40,30,0.85)'; roundRect(ctx, VIEW.sheetX + 14, p.y - 96, 196, 42, 12); ctx.fill();
-    text(ctx, 'SWEEP! BEND IT!', VIEW.sheetX + 112, p.y - 74, 23, '#7dffc8', 'center');
+    ctx.fillStyle = 'rgba(6,40,30,0.88)'; roundRect(ctx, VIEW.sheetX + 14, VIEW.h - 66, 196, 42, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(125,255,200,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+    text(ctx, 'SWEEP! BEND IT!', VIEW.sheetX + 112, VIEW.h - 45, 23, '#7dffc8', 'center');
   }
 }
 export function drawStone(ctx, state, stone) {
@@ -135,9 +148,13 @@ export function drawStone(ctx, state, stone) {
   ctx.strokeStyle = team.dark; ctx.lineWidth = 3; ctx.stroke();
   // Handle, rotated by spin so curl direction reads at a glance.
   const a = -Math.PI / 2 + stone.spin * 0.7;
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(p.x - Math.cos(a) * r * 0.4, p.y - Math.sin(a) * r * 0.4);
-  ctx.lineTo(p.x + Math.cos(a) * r * 0.4, p.y + Math.sin(a) * r * 0.4); ctx.stroke();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(p.x - Math.cos(a) * r * 0.42, p.y - Math.sin(a) * r * 0.42);
+  ctx.lineTo(p.x + Math.cos(a) * r * 0.42, p.y + Math.sin(a) * r * 0.42); ctx.stroke();
+  ctx.strokeStyle = team.dark; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(p.x - Math.cos(a) * r * 0.42, p.y - Math.sin(a) * r * 0.42);
+  ctx.lineTo(p.x + Math.cos(a) * r * 0.42, p.y + Math.sin(a) * r * 0.42); ctx.stroke();
   if (distanceToButton(stone) <= SHEET.houseRadius + SHEET.stoneRadius) {
     ctx.strokeStyle = 'rgba(255,209,102,0.9)'; ctx.lineWidth = 3;
     ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, 7); ctx.stroke(); ctx.setLineDash([]);
@@ -160,8 +177,13 @@ export function drawAimPreview(ctx, state, pathPoints) {
   });
   ctx.stroke(); ctx.setLineDash([]);
   const end = worldToScreen(state, pathPoints[pathPoints.length - 1].x, pathPoints[pathPoints.length - 1].y);
-  ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(end.x, end.y, 17, 0, 7); ctx.stroke();
+  const gr = SHEET.stoneRadius * VIEW.scale;
+  ctx.fillStyle = 'rgba(230,59,78,0.38)';
+  ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.arc(end.x, end.y, gr, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(end.x - gr * 0.4, end.y); ctx.lineTo(end.x + gr * 0.4, end.y); ctx.stroke();
   const lx = Math.max(VIEW.sheetX + 86, Math.min(VIEW.sheetX + VIEW.sheetW - 86, end.x + 92));
   ctx.fillStyle = 'rgba(255,255,255,0.92)'; roundRect(ctx, lx - 82, end.y - 52, 164, 34, 10); ctx.fill();
   ctx.strokeStyle = '#e63b4e'; ctx.lineWidth = 2; ctx.stroke();
@@ -187,6 +209,7 @@ export function drawLeftHud(ctx, state) {
   text(ctx, `🔨 HAMMER: ${hammer.name}`, 203, 247, 27, '#ffffff', 'center');
   text(ctx, mood.name, 38, 302, 27, '#7dffc8');
   text(ctx, mood.note, 38, 330, 18, '#bfe9ff', 'left', '600');
+  text(ctx, 'STONES LEFT', 38, 350, 15, '#9fc6e8');
   // Stones remaining, counted as stone icons.
   for (let t = 0; t < 2; t++) {
     const y = 372 + t * 46;
